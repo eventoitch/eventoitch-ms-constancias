@@ -34,8 +34,8 @@ public class ConstanciaServiceImpl implements ConstanciaService {
     private InscripcionClient inscripcionClient;
     private AsistenciaClient asistenciaClient;
     private PlantillaUsada plantillaUsada;
-
-    private static final double PORCENTAJE_MINIMO = 50.0;
+    //porcentaje minimo que define el organizador para cada evento
+    private ConfiguracionConstanciaService configuracionService;
 
     @Override
     public ConstanciaDto createConstancia(ConstanciaDto constanciaDto) {
@@ -164,12 +164,16 @@ public class ConstanciaServiceImpl implements ConstanciaService {
                 .filter(a -> Boolean.TRUE.equals(a.getAsistio()))
                 .filter(a -> Integer.valueOf(1).equals(a.getEstatus()))
                 .count();
+        // TODO: con asistencia por sesiones, el porcentaje real es asistidas / sesiones totales del evento
+        // (las sesiones salen de ms-agenda). Por ahora: con al menos una asistencia cuenta como 100%.
         double porcentaje = asistidas > 0 ? 100.0 : 0.0;
 
-        if (porcentaje < PORCENTAJE_MINIMO) {
+        //5. el minimo lo define el organizador para este evento (50% si no ha definido uno)
+        double minimo = configuracionService.porcentajeMinimo(eventoId);
+        if (porcentaje < minimo) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Asistencia insuficiente: el alumno no tiene asistencia registrada en el evento "
-                    + evento.getTitulo() + ". Minimo requerido: " + PORCENTAJE_MINIMO + "%");
+                    "Asistencia insuficiente: el alumno no alcanza la asistencia requerida en el evento "
+                    + evento.getTitulo() + ". Minimo requerido: " + minimo + "%");
         }
         return porcentaje;
     }
