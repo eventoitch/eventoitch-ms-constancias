@@ -14,6 +14,7 @@ import itch.tpw.client.AsistenciaClient;
 import itch.tpw.client.EventoClient;
 import itch.tpw.client.InscripcionClient;
 import itch.tpw.client.UsuarioClient;
+import itch.tpw.dto.AsistenciaEventoDto;
 import itch.tpw.dto.ConstanciaDto;
 import itch.tpw.dto.EventoDto;
 import itch.tpw.dto.UsuarioDto;
@@ -34,8 +35,10 @@ public class ConstanciaServiceImpl implements ConstanciaService {
     private InscripcionClient inscripcionClient;
     private AsistenciaClient asistenciaClient;
     private PlantillaUsada plantillaUsada;
-    //porcentaje minimo que define el organizador para cada evento
-    private ConfiguracionConstanciaService configuracionService;
+
+    //si el organizador no definio porcentajeAsistenciaMinimo en el evento ("automatico" en ms-eventos)
+    //se usa este valor. PENDIENTE: confirmar con el dueño de ms-eventos que significa "automatico".
+    private static final double PORCENTAJE_POR_DEFECTO = 50.0;
 
     @Override
     public ConstanciaDto createConstancia(ConstanciaDto constanciaDto) {
@@ -157,24 +160,19 @@ public class ConstanciaServiceImpl implements ConstanciaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El alumno no esta inscrito al evento " + evento.getTitulo());
         }
-
-        //4. calcular porcentaje de asistencia
-        long asistidas = asistenciaClient.getByEstudiante(estudianteId).stream()
-                .filter(a -> eventoId.equals(a.getEventoId()))
-                .filter(a -> Boolean.TRUE.equals(a.getAsistio()))
-                .filter(a -> Integer.valueOf(1).equals(a.getEstatus()))
-                .count();
-        // TODO: con asistencia por sesiones, el porcentaje real es asistidas / sesiones totales del evento
-        // (las sesiones salen de ms-agenda). Por ahora: con al menos una asistencia cuenta como 100%.
-        double porcentaje = asistidas > 0 ? 100.0 : 0.0;
-
-        //5. el minimo lo define el organizador para este evento (50% si no ha definido uno)
-        double minimo = configuracionService.porcentajeMinimo(eventoId);
-        if (porcentaje < minimo) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Asistencia insuficiente: el alumno no alcanza la asistencia requerida en el evento "
-                    + evento.getTitulo() + ". Minimo requerido: " + minimo + "%");
+      //solo para PARTICIPACION (PONENTE y RECONOCIMIENTO no piden asistencia)
+        AsistenciaEventoDto avance = asistenciaClient.obtenerAvance(estudianteId, eventoId);
+        if (!Boolean.TRUE.equals(avance.getDefinitivo())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "El evento todavia tiene dias pendientes de asistencia");
         }
-        return porcentaje;
+        if (!Boolean.TRUE.equals(avance.getCumple())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.format(
+                    "Asistencia insuficiente: %.1f%% (%d de %d dias). Minimo requerido: %d%%",
+                    avance.getPorcentaje(), avance.getDiasAsistidos(),
+                    avance.getDiasDelEvento(), avance.getPorcentajeMinimo()));
+        }
+
+        return avance.getPorcentaje();
     }
 }

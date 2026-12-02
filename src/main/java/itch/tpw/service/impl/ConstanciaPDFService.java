@@ -83,8 +83,8 @@ public class ConstanciaPDFService {
         dibujarMarco(cb, w, h);
 
         //logos opcionales: izquierda logo.png, derecha logo2.png (src/main/resources/static/img)
-        agregarLogo(cb, "/static/img/logo.png", 95, h - 150, 85);
-        agregarLogo(cb, "/static/img/logo2.png", w - 180, h - 150, 85);
+        agregarLogo(cb, "/static/img/logo-tec.png", 95, h - 150, 85);
+        agregarLogo(cb, "/static/img/logo-chilpo.png", w - 180, h - 150, 85);
 
         Font fTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 54, AZUL);
         Font fSub = FontFactory.getFont(FontFactory.TIMES_ROMAN, 17, AZUL_CLARO);

@@ -12,4 +12,5 @@ public class EventoDto {
     private Integer cupoMaximo;
     private String estado;      // PROGRAMADO, EN_RIESGO, ..., FINALIZADO
     private Integer estatus;    // 1 activo, 0 borrado
+    private Double porcentajeAsistenciaMinimo;
 }

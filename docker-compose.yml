@@ -1,0 +1,13 @@
+services:
+  ms-constancias:
+    build: .
+    image: ms-constancias:1.0
+    container_name: ms-constancias
+    ports:
+      - "8089:8089"
+    env_file:
+      - .env
+    environment:
+      SERVER_PORT: 8089
+      EUREKA_URL: http://host.docker.internal:8761/eureka
+    restart: unless-stopped

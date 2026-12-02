@@ -20,8 +20,9 @@ import lombok.AllArgsConstructor;
 
 /*
  * Permisos (pizarrón):
- * - Estudiante, docente e invitado: ver/descargar SOLO sus constancias (el id sale del token).
- * - Organizador y administrador: ven todas, generan y revocan.
+ * - Estudiante, docente e invitado: piden y descargan SOLO sus constancias (el id sale del token);
+ *   la constancia solo se genera si cumple el % de asistencia del evento.
+ * - Organizador y administrador: ven todas, generan para cualquiera y revocan.
  */
 @CrossOrigin("*")
 @RestController
@@ -34,8 +35,12 @@ public class ConstanciaController {
 
     //construir el REST API para generar una constancia
     @PostMapping
-    @PreAuthorize("hasAnyRole('ORGANIZADOR','ADMINISTRADOR')")
-    public ResponseEntity<ConstanciaDto> createConstancia(@Valid @RequestBody ConstanciaDto constanciaDto) {
+    public ResponseEntity<ConstanciaDto> createConstancia(@Valid @RequestBody ConstanciaDto constanciaDto,
+                                                          @AuthenticationPrincipal Jwt jwt) {
+        // quien no es staff solo puede pedir la suya: se ignora el id que mande el cliente
+        if (!JwtUtils.esStaff(jwt)) {
+            constanciaDto.setEstudianteId(JwtUtils.usuarioId(jwt));
+        }
         return new ResponseEntity<>(constanciaService.createConstancia(constanciaDto), HttpStatus.CREATED);
     }
 
