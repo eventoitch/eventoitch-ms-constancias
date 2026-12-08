@@ -41,7 +41,8 @@ public class ConstanciaController {
         if (!JwtUtils.esStaff(jwt)) {
             constanciaDto.setEstudianteId(JwtUtils.usuarioId(jwt));
         }
-        return new ResponseEntity<>(constanciaService.createConstancia(constanciaDto), HttpStatus.CREATED);
+        return new ResponseEntity<>(constanciaService.createConstancia(constanciaDto, JwtUtils.esStaff(jwt)),
+                HttpStatus.CREATED);
     }
 
     //construir el REST API para obtener una constancia por id

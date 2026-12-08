@@ -5,8 +5,8 @@ import itch.tpw.dto.ConstanciaDto;
 
 public interface ConstanciaService {
 
-    //generar una constancia (o reactivarla si estaba revocada)
-    ConstanciaDto createConstancia(ConstanciaDto constanciaDto);
+    //generar una constancia (o reactivarla si estaba revocada); sin ser staff solo PARTICIPACION
+    ConstanciaDto createConstancia(ConstanciaDto constanciaDto, boolean esStaff);
 
     //buscar constancia por id
     ConstanciaDto getConstanciaById(Long id);

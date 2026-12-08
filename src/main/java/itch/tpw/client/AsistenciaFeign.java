@@ -11,6 +11,6 @@ import java.util.List;
 @FeignClient(name = "ms-asistencia", contextId = "asistenciaFeign", path = "/api/asistencia")
 public interface AsistenciaFeign {
 
-    @GetMapping("/api/asistencia/estudiante/{estudianteId}")
+    @GetMapping("/estudiante/{estudianteId}")
     List<AsistenciaEventoDto> obtenerEventosDelEstudiante(@PathVariable("estudianteId") Long estudianteId);
 }

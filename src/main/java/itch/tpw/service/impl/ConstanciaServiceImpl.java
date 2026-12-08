@@ -41,9 +41,18 @@ public class ConstanciaServiceImpl implements ConstanciaService {
     private static final double PORCENTAJE_POR_DEFECTO = 50.0;
 
     @Override
-    public ConstanciaDto createConstancia(ConstanciaDto constanciaDto) {
+    public ConstanciaDto createConstancia(ConstanciaDto constanciaDto, boolean esStaff) {
     	UsuarioDto usuario = usuarioClient.obtenerUsuario(constanciaDto.getEstudianteId());
     	PlantillaConstancia plantilla = plantillaUsada.tipoPlantilla(usuario.getTipoUsuario());
+    	//un docente que participo pide su constancia como cualquier asistente: con % de asistencia
+    	if (!esStaff && "DOCENTE".equalsIgnoreCase(usuario.getTipoUsuario())) {
+    		plantilla = PlantillaConstancia.PARTICIPACION;
+    	}
+    	//PONENTE y RECONOCIMIENTO no validan asistencia: solo las emite el staff
+    	if (!esStaff && plantilla != PlantillaConstancia.PARTICIPACION) {
+    		throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+    				"La constancia de tipo " + plantilla + " solo la emite un organizador o administrador");
+    	}
     	
     	Double porcentaje = validarElegibilidad(constanciaDto.getEventoId(), 
     			constanciaDto.getEstudianteId(), plantilla);
