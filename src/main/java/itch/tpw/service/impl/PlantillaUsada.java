@@ -16,8 +16,8 @@ public class PlantillaUsada {
                     "El usuario no tiene tipo asignado");
         }
         return switch (tipoUsuario.toUpperCase()) {
-            case "ESTUDIANTE" -> PlantillaConstancia.PARTICIPACION;
-            case "DOCENTE", "INVITADO" -> PlantillaConstancia.PONENTE;
+            case "ESTUDIANTE", "INVITADO" -> PlantillaConstancia.PARTICIPACION;
+            case "DOCENTE" -> PlantillaConstancia.PONENTE;
             case "ORGANIZADOR" -> PlantillaConstancia.RECONOCIMIENTO;
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "No se emiten constancias para usuarios de tipo " + tipoUsuario);
